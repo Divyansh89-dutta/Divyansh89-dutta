@@ -1,0 +1,26 @@
+name: Refresh profile numbers
+
+on:
+  schedule:
+    - cron: "17 2 * * *" # once a day
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node build.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Commit if something changed
+        run: |
+          git add assets src/stats.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh profile numbers"
+          git push
